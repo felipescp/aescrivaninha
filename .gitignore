@@ -1,0 +1,17 @@
+﻿# Dependências e caches
+node_modules/
+.firebase/
+.npm/
+
+# Segredos e configurações locais
+.env
+.env.*
+*.pem
+*.key
+serviceAccount*.json
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

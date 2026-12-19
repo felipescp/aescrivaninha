@@ -1,0 +1,207 @@
+/* ==========================================================================
+   theme.css — Variáveis de tema, modo claro/escuro, tipografia editorial,
+   componentes básicos (botões, campos, chips, toasts, modal) e cores de grifo.
+   Base: padrão de variáveis d'A Salinha (:root / body.dark), com os mesmos
+   nomes (--app-primary, --bg-body, --bg-white, --bg-soft, --text-main,
+   --text-muted, --border-color) para manter a linguagem visual da família.
+   ========================================================================== */
+
+/* 1. VARIÁVEIS DO TEMA CLARO */
+:root {
+    --app-primary: #27408B;           /* sobrescrita no <head> pela cor salva (sem flash) */
+    --bg-body: #f1f5f9;
+    --bg-white: #ffffff;
+    --bg-soft: #f8fafc;
+    --bg-accent-soft: #eef2ff;
+    --bg-ativo-forte: #e0e7ff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #cbd5e1;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+
+    --font-display: 'Outfit', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-serif: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+
+    /* Canetas de grifo (mesmas cores de .esq-grifo-* d'A Salinha) */
+    --grifo-amarelo: #fde047;
+    --grifo-verde: #86efac;
+    --grifo-rosa: #f9a8d4;
+    --grifo-azul: #bfdbfe;
+
+    --raio: 10px;
+    --sombra: 0 6px 24px rgba(15, 23, 42, 0.08);
+    --topo-h: 52px;
+}
+
+/* 2. VARIÁVEIS DO TEMA ESCURO */
+body.dark {
+    --bg-body: #0f172a;
+    --bg-white: #1e293b;
+    --bg-soft: #253346;
+    --bg-accent-soft: #312e6b;
+    --bg-ativo-forte: #3730a3;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --sombra: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* 3. RESET E BASE */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+    font-family: var(--font-body);
+    background: var(--bg-body);
+    color: var(--text-main);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: var(--app-primary); }
+button { font-family: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.25; }
+[hidden] { display: none !important; }
+::selection { background: color-mix(in srgb, var(--app-primary) 25%, transparent); }
+
+/* 4. BOTÕES */
+.sp-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 32px; padding: 0 12px;
+    border: 1px solid var(--border-color); border-radius: 8px;
+    background: var(--bg-white); color: var(--text-main);
+    font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: border-color .15s, background .15s, color .15s;
+}
+.sp-btn:hover { border-color: var(--app-primary); color: var(--app-primary); }
+.sp-btn:disabled { opacity: .5; cursor: not-allowed; }
+.sp-btn.prim { background: var(--app-primary); border-color: var(--app-primary); color: #fff; }
+.sp-btn.prim:hover { filter: brightness(1.1); color: #fff; }
+.sp-btn.perigo:hover { border-color: var(--danger); color: var(--danger); }
+.sp-btn.peq { height: 26px; padding: 0 9px; font-size: 11.5px; border-radius: 7px; }
+.sp-btn.icone { width: 32px; padding: 0; }
+.sp-btn.fantasma { border-color: transparent; background: transparent; }
+.sp-btn.fantasma:hover { background: var(--bg-soft); }
+
+/* 5. CAMPOS */
+.sp-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sp-campo > label, .sp-rotulo { font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.sp-input, .sp-select, .sp-textarea {
+    width: 100%; padding: 8px 10px;
+    border: 1px solid var(--border-color); border-radius: 8px;
+    background: var(--bg-white); color: var(--text-main);
+    font-family: var(--font-body); font-size: 13.5px;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.sp-input:focus, .sp-select:focus, .sp-textarea:focus {
+    border-color: var(--app-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-primary) 18%, transparent);
+}
+.sp-textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+.sp-textarea.serif { font-family: var(--font-serif); font-size: 16px; line-height: 1.75; }
+.sp-input[readonly] { background: var(--bg-soft); color: var(--text-muted); }
+
+/* 6. CHIPS E SELOS */
+.sp-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 99px;
+    border: 1px solid var(--border-color); background: var(--bg-white);
+    font-size: 11.5px; font-weight: 700; color: var(--text-muted);
+    cursor: pointer; white-space: nowrap;
+}
+.sp-chip:hover { border-color: var(--app-primary); color: var(--app-primary); }
+.sp-chip.ativo { background: var(--app-primary); border-color: var(--app-primary); color: #fff; }
+.sp-selo {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 0 6px; border-radius: 5px; font-size: 10.5px; font-weight: 800;
+    background: var(--bg-soft); color: var(--text-muted); border: 1px solid var(--border-color);
+    white-space: nowrap; line-height: 1.6;
+}
+.sp-selo.obra { background: color-mix(in srgb, var(--sec-cor, var(--app-primary)) 12%, var(--bg-white)); color: var(--sec-cor, var(--app-primary)); border-color: color-mix(in srgb, var(--sec-cor, var(--app-primary)) 35%, transparent); }
+.sp-selo.cat-obra { background: #ede9fe; color: #6d28d9; border-color: #c4b5fd; }
+.sp-selo.cat-fichamento { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+.sp-selo.cat-conceito { background: #dcfce7; color: #15803d; border-color: #86efac; }
+body.dark .sp-selo.cat-obra { background: #2e1065; color: #c4b5fd; border-color: #5b21b6; }
+body.dark .sp-selo.cat-fichamento { background: #082f49; color: #7dd3fc; border-color: #0369a1; }
+body.dark .sp-selo.cat-conceito { background: #052e16; color: #86efac; border-color: #15803d; }
+.sp-tag { color: var(--app-primary); font-size: 12px; font-weight: 700; text-decoration: none; margin-right: 8px; cursor: pointer; }
+.sp-tag:hover { text-decoration: underline; }
+
+/* 7. SELETOR DE COR (padrão .color-picker-container / .color-swatch d'A Salinha) */
+.color-picker-container { display: flex; gap: 6px; align-items: center; padding: 0 4px; }
+.color-swatch { width: 14px; height: 14px; border-radius: 3px; cursor: pointer; border: 1.5px solid transparent; opacity: .6; transition: transform .2s, opacity .2s, box-shadow .2s; }
+.color-swatch:hover { opacity: 1; transform: scale(1.15); }
+.color-swatch.active { opacity: 1; border-color: var(--bg-white); box-shadow: 0 0 0 1.5px var(--text-main); }
+
+/* 8. GRIFOS (classes idênticas às d'A Salinha) */
+mark.esq-grifo { color: inherit; padding: 0 1px; border-radius: 2px; cursor: pointer; }
+.esq-grifo-amarelo { background: var(--grifo-amarelo); }
+.esq-grifo-verde { background: var(--grifo-verde); }
+.esq-grifo-rosa { background: var(--grifo-rosa); }
+.esq-grifo-azul { background: var(--grifo-azul); }
+body.dark mark.esq-grifo { color: #0f172a; }
+mark.esq-grifo.com-nota { box-shadow: inset 0 -2px 0 rgba(15, 23, 42, .45); }
+.esq-grifo-canetas { display: flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border-color); border-radius: 99px; background: var(--bg-white); }
+.esq-grifo-canetas-rotulo { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.esq-grifo-caneta { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .12); cursor: pointer; padding: 0; font-size: 12px; line-height: 1; }
+.esq-grifo-caneta.borracha { width: auto; border-radius: 99px; padding: 0 8px; background: var(--bg-white); color: var(--text-main); border-color: var(--border-color); }
+.esq-grifo-caneta.ativa { border-color: var(--text-main); box-shadow: 0 0 0 2px var(--bg-white), 0 0 0 4px var(--app-primary); }
+body.sp-caneta-amarelo .sp-obra-texto ::selection { background: var(--grifo-amarelo); }
+body.sp-caneta-verde .sp-obra-texto ::selection { background: var(--grifo-verde); }
+body.sp-caneta-rosa .sp-obra-texto ::selection { background: var(--grifo-rosa); }
+body.sp-caneta-azul .sp-obra-texto ::selection { background: var(--grifo-azul); }
+body.sp-caneta-borracha .sp-obra-texto ::selection { background: rgba(239, 68, 68, .25); }
+
+/* 9. TIPOGRAFIA EDITORIAL (texto renderizado de Markdown) */
+.sp-texto { font-family: var(--font-serif); font-size: 17px; line-height: 1.78; color: var(--text-main); overflow-wrap: break-word; }
+.sp-texto > * + * { margin-top: .9em; }
+.sp-texto h1, .sp-texto h2, .sp-texto h3 { font-family: var(--font-display); margin-top: 1.4em; }
+.sp-texto h1 { font-size: 1.5em; } .sp-texto h2 { font-size: 1.25em; } .sp-texto h3 { font-size: 1.08em; }
+.sp-texto blockquote { border-left: 3px solid var(--sec-cor, var(--app-primary)); padding: 2px 0 2px 16px; color: var(--text-muted); font-style: italic; }
+.sp-texto ul, .sp-texto ol { padding-left: 1.4em; }
+.sp-texto li + li { margin-top: .25em; }
+.sp-texto code { font-size: .85em; background: var(--bg-soft); padding: 1px 5px; border-radius: 4px; }
+.sp-texto pre { background: var(--bg-soft); padding: 12px; border-radius: 8px; overflow-x: auto; }
+.sp-texto table { border-collapse: collapse; width: 100%; font-family: var(--font-body); font-size: 14px; }
+.sp-texto th, .sp-texto td { border: 1px solid var(--border-color); padding: 6px 9px; text-align: left; }
+.sp-texto th { background: var(--bg-soft); }
+.sp-texto hr { border: none; text-align: center; }
+.sp-texto hr::after { content: '⁂'; color: var(--text-muted); }
+.sp-texto img { max-width: 100%; }
+/* Poesia: versos preservados (quebras e recuos do Markdown original) */
+.sp-texto.sp-poesia p { white-space: pre-wrap; }
+.sp-texto.sp-poesia { line-height: 1.7; }
+
+/* 10. TOASTS */
+#sp-toasts { position: fixed; bottom: 18px; right: 18px; z-index: 100000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.sp-toast { pointer-events: auto; background: var(--text-main); color: var(--bg-white); padding: 9px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; box-shadow: var(--sombra); animation: sp-toast-in .2s ease; max-width: 340px; }
+.sp-toast.erro { background: #b91c1c; color: #fff; }
+.sp-toast.ok { background: #15803d; color: #fff; }
+@keyframes sp-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 11. MODAL */
+#sp-modal { position: fixed; inset: 0; z-index: 99990; background: rgba(15, 23, 42, .5); display: flex; align-items: flex-start; justify-content: center; padding: 4vh 16px; overflow-y: auto; }
+.sp-modal-caixa { width: 100%; max-width: 560px; background: var(--bg-white); border-radius: 14px; box-shadow: var(--sombra); border: 1px solid var(--border-color); }
+.sp-modal-caixa.largo { max-width: 980px; }
+.sp-modal-cab { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border-color); }
+.sp-modal-cab h2 { font-size: 16px; flex: 1; }
+.sp-modal-corpo { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.sp-modal-rodape { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border-color); background: var(--bg-soft); border-radius: 0 0 14px 14px; }
+
+/* 12. ABAS ESCREVER/PRÉVIA */
+.sp-abas { display: inline-flex; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+.sp-abas button { border: none; background: var(--bg-white); color: var(--text-muted); font-size: 11.5px; font-weight: 800; padding: 4px 11px; cursor: pointer; }
+.sp-abas button.ativa { background: var(--app-primary); color: #fff; }
+.sp-previa { border: 1px dashed var(--border-color); border-radius: 8px; padding: 12px 14px; min-height: 120px; background: var(--bg-soft); }
+
+/* 13. UTILITÁRIOS */
+.sp-mudo { color: var(--text-muted); }
+.sp-peq { font-size: 12px; }
+.sp-vazio { padding: 28px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+.sp-carregando { padding: 40px; text-align: center; color: var(--text-muted); }
+.sp-linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.sp-grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sp-grade3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .sp-grade2, .sp-grade3 { grid-template-columns: 1fr; } }
