@@ -113,9 +113,13 @@ SP.oficina = (function () {
         sair();
         if (id === 'hoje') {
             SP.store.privado('diario').then(function (l) {
-                var h = l.find(function (d) { return d.meta.data_diario === U.hoje(); });
+                var h = l.find(function (d) { return d.meta && d.meta.data_diario === U.hoje(); });
                 if (h) location.replace('#/diario/' + h.id);
                 else { rascunho = novoItem('diario'); location.replace('#/diario/novo'); }
+            }).catch(function (e) {
+                console.error('[SP] Diário (hoje):', e);
+                U.toast('Não foi possível abrir o diário: ' + (e.message || e.code || e), 'erro');
+                location.replace('#/diario');
             });
             return;
         }
