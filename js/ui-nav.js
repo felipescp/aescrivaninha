@@ -113,7 +113,8 @@ SP.nav = (function () {
     var secaoAtual = null;  // tipo renderizado na visão de 2 colunas
     var rotaAtiva = '';     // id do item ativo no menu lateral
 
-    function dono() { return SP.auth.ehDono(); }
+    function dono() { return SP.auth.ehDono(); }          // edita o acervo
+    function pessoal() { return SP.auth.ehAutorizado(); } // vê o acervo e usa Diário/Notas/grifos
     function rotuloAutor(tipo) { return (S[tipo] && S[tipo].rotuloAutor) || 'Autor'; }
     function irPara(h) { location.hash = h; }
 
@@ -176,6 +177,8 @@ SP.nav = (function () {
         var C = SP.config, itens = [];
         var u = SP.auth.usuario();
         if (dono()) {
+            itens.push({ rotulo: '👥 Acessos (autorizar visitantes)', acao: abrirAcessos });
+            itens.push('-');
             itens.push({ rotulo: '📤 Exportar backup (.json)', acao: SP.cms.exportarBackup });
             itens.push({ rotulo: '📥 Importar lote JSON (merge por id)', acao: SP.cms.importarBackup });
             itens.push('-');
@@ -197,6 +200,36 @@ SP.nav = (function () {
             itens.push({ rotulo: '↩︎ Sair', acao: SP.auth.sair });
         }
         return itens;
+    }
+
+    /* Painel do proprietário: lista os pedidos de acesso e autoriza/revoga */
+    function abrirAcessos() {
+        var rotulos = { pendente: 'Aguardando', autorizado: 'Autorizado', revogado: 'Revogado' };
+        var caixa = SP.ui.modal('Acessos', '<p class="sp-mudo">Quem entra com Google pede acesso. Autorize para liberar o acervo e o espaço pessoal (Diário, Notas e grifos).</p><div data-lista>Carregando…</div>');
+        function recarregar() {
+            SP.auth.listarAcessos().then(function (lista) {
+                caixa.querySelector('[data-lista]').innerHTML = lista.length ? lista.map(function (a) {
+                    var st = a.status || 'pendente';
+                    var acao = st === 'autorizado'
+                        ? '<button class="sp-btn peq perigo" data-acesso="revogado" data-uid="' + U.esc(a.uid) + '">Revogar</button>'
+                        : '<button class="sp-btn peq prim" data-acesso="autorizado" data-uid="' + U.esc(a.uid) + '">Autorizar</button>';
+                    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--linha, #e2e8f0)">' +
+                        '<div style="flex:1;min-width:0"><b>' + U.esc(a.nome || a.email || a.uid) + '</b><br>' +
+                        '<span class="sp-mudo">' + U.esc(a.email || '') + ' · ' + (rotulos[st] || st) + '</span></div>' + acao + '</div>';
+                }).join('') : '<p class="sp-mudo">Nenhum pedido de acesso ainda.</p>';
+            }).catch(function (e) {
+                caixa.querySelector('[data-lista]').innerHTML = '<p>Erro ao carregar: ' + U.esc(e.message || e.code) + '</p>';
+            });
+        }
+        caixa.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-acesso]');
+            if (!b) return;
+            b.disabled = true;
+            SP.auth.definirAcesso(b.getAttribute('data-uid'), b.getAttribute('data-acesso'))
+                .then(function () { U.toast('Acesso atualizado', 'ok'); recarregar(); })
+                .catch(function (err) { U.toast('Falha: ' + (err.message || err.code), 'erro'); b.disabled = false; });
+        });
+        recarregar();
     }
 
     function atualizarConta() {
@@ -234,7 +267,7 @@ SP.nav = (function () {
             }
             h += item('inicio', 'Início', 'IN', '#334155', '#/', null);
             SP.BLOCOS.forEach(function (b) {
-                if (b.privado && !dono()) return;
+                if (b.privado && !pessoal()) return;
                 h += '<div class="sl-grupo-tit" style="--sl-cor:' + b.cor + '">' + U.esc(b.titulo) + '</div>';
                 if (b.explorar) {
                     SP.EXPLORAR.forEach(function (x) { h += item('explorar-' + x.id, x.nome, x.mono, b.cor, '#/explorar/' + x.id, null); });
@@ -275,7 +308,7 @@ SP.nav = (function () {
             return '<button data-href="' + href + '" style="--sl-cor:' + cor + '"><span class="sl-mono">' + mono + '</span>' + U.esc(nome) + '</button>';
         }
         SP.BLOCOS.forEach(function (b) {
-            if (b.privado && !dono()) return;
+            if (b.privado && !pessoal()) return;
             h += '<div class="sp-folha-grupo" style="--sl-cor:' + b.cor + '">' + U.esc(b.titulo) + '</div><div class="sp-folha-grade">';
             if (b.explorar) SP.EXPLORAR.forEach(function (x) { h += botao(x.nome, x.mono, b.cor, '#/explorar/' + x.id); });
             else b.secoes.forEach(function (t) { h += botao(S[t].nome, S[t].mono, S[t].cor, t === 'diario' ? '#/diario' : t === 'notas' ? '#/notas' : '#/secao/' + t); });
@@ -540,7 +573,7 @@ SP.nav = (function () {
             '<div class="sp-hero"><h1>' + saud + (nome && !SP.config.LAB ? ', ' + U.esc(nome) : '') + '.</h1>' +
             '<p>' + (dono() ? 'Seu acervo, seu diário e sua oficina de escrita num só lugar.' : 'Um acervo de leituras, ensaios e obras completas: Letras & Artes, Pensamento & Escrituras.') + '</p>' +
             '<div class="sp-linha">' +
-            (dono() ? '<button class="sp-btn prim" data-href="#/diario/hoje">✍️ Escrever hoje</button><button class="sp-btn" data-acao="novo">＋ Novo</button>' : '') +
+            (pessoal() ? '<button class="sp-btn prim" data-href="#/diario/hoje">✍️ Escrever hoje</button>' : '') + (dono() ? '<button class="sp-btn" data-acao="novo">＋ Novo</button>' : '') +
             '<button class="sp-btn" data-href="#/explorar/estante">📖 Estante</button><button class="sp-btn" data-href="#/explorar/temas">🏷️ Temas</button></div></div>' +
             '<div id="sp-inicio-continuar"></div>' +
             '<div class="sp-blocos" id="sp-inicio-blocos"></div>' +
@@ -551,7 +584,7 @@ SP.nav = (function () {
             var m = r[0], cont = {};
             m.forEach(function (i) { cont[i.tipo] = (cont[i.tipo] || 0) + 1; });
             cont.diario = r[1].length; cont.notas = r[2].length;
-            document.getElementById('sp-inicio-blocos').innerHTML = SP.BLOCOS.filter(function (b) { return !b.explorar && (!b.privado || dono()); }).map(function (b) {
+            document.getElementById('sp-inicio-blocos').innerHTML = SP.BLOCOS.filter(function (b) { return !b.explorar && (!b.privado || pessoal()); }).map(function (b) {
                 return '<div class="sp-bloco-card" style="--sl-cor:' + b.cor + '"><h3>' + U.esc(b.titulo) + (b.privado ? ' · 🔒' : '') + '</h3>' +
                     b.secoes.map(function (t) {
                         var href = t === 'diario' ? '#/diario' : t === 'notas' ? '#/notas' : '#/secao/' + t;
@@ -699,7 +732,7 @@ SP.nav = (function () {
                 }).join('') + '</div>';
             }
             pag.innerHTML = '<div class="sp-pagina-cab"><span class="sp-mono-grande" style="--sec-cor:#475569">TT</span><h1>Temas / Tags</h1>' +
-                (dono() ? '<span class="sp-mudo">inclui Diário e Notas (só você vê)</span>' : '') + '</div>' +
+                (pessoal() ? '<span class="sp-mudo">inclui Diário e Notas (só você vê)</span>' : '') + '</div>' +
                 '<h2 class="sp-secao-tit">Temas</h2>' + (temasL.length ? nuvem(temasL) : '<div class="sp-vazio">Sem temas.</div>') +
                 '<h2 class="sp-secao-tit" style="margin-top:24px">Tags</h2>' + (tagsL.length ? nuvem(tagsL) : '<div class="sp-vazio">Sem tags.</div>');
         });

@@ -53,8 +53,10 @@ Depois abra `http://localhost:3000/?lab=1`.
 | Camada | Caminho | Quem lê | Quem escreve |
 | --- | --- | --- | --- |
 | Público | Storage `publico/manifesto.json`, `publico/{tipo}.json`, `publico/obras/{id}.json` | qualquer usuário logado | só o `OWNER_UID` |
-| Privado | Firestore `privado/diario/entradas/{id}`, `privado/notas/itens/{id}`, `privado/anotacoes_obras/obras/{obra_id}` | só o `OWNER_UID` | só o `OWNER_UID` |
-| v2 (gancho) | Firestore `usuarios/{uid}/**` | o próprio uid | o próprio uid |
+| Acessos | Firestore `acessos/{uid}` (status `pendente` / `autorizado` / `revogado`) | o próprio uid e o dono | quem entra cria o seu como `pendente`; só o dono altera |
+| Pessoal | Firestore `usuarios/{uid}/privado/diario/entradas/{id}`, `usuarios/{uid}/privado/notas/itens/{id}`, `usuarios/{uid}/privado/anotacoes_obras/obras/{obra_id}` | só o próprio uid, e só se autorizado | o próprio uid, se autorizado |
+
+**Como funciona o acesso (modelo da Salinha):** quem entra com Google fica "Aguardando" até o dono autorizar. Pelo menu ⚙️ → **Acessos**, o dono autoriza ou revoga. Autorizados veem todo o acervo e têm o próprio Diário, Notas e grifos. Só o dono publica no acervo.
 
 Cada obra tem um documento único de anotações no Firestore, com limite de 1 MB. Isso basta para milhares de grifos. Se algum dia não bastar, dá para dividir em `capitulos/{cap_id}`.
 

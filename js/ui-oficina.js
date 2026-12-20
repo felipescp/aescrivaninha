@@ -52,8 +52,8 @@ SP.oficina = (function () {
         'Uma cena inteira só com sons'
     ];
 
-    function dono() { return SP.auth.ehDono(); }
-    function negar() { SP.nav.marcarAtivo(''); document.getElementById('sp-main').innerHTML = '<div class="sp-pagina"><div class="sp-vazio">🔒 Área privada do proprietário.</div></div>'; }
+    function dono() { return SP.auth.ehAutorizado(); } // espaço pessoal: qualquer autorizado
+    function negar() { SP.nav.marcarAtivo(''); document.getElementById('sp-main').innerHTML = '<div class="sp-pagina"><div class="sp-vazio">🔒 Espaço pessoal: disponível para contas autorizadas.</div></div>'; }
 
     /* Encerra cronômetros e travas ao trocar de editor/rota */
     function sair() { timers.forEach(function (t) { t.parar(); }); timers = []; }

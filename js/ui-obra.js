@@ -40,7 +40,7 @@ SP.obra = (function () {
                 main.innerHTML = '<div class="sp-pagina"><div class="sp-vazio">Obra não encontrada ou sem capítulos.<br><br><button class="sp-btn" data-href="#/explorar/estante">Ir para a Estante</button></div></div>';
                 return;
             }
-            st = { item: item, obra: obra, caps: obra.capitulos, idx: 0, anot: r[2], dono: SP.auth.ehDono() && !!r[2], caneta: null };
+            st = { item: item, obra: obra, caps: obra.capitulos, idx: 0, anot: r[2], dono: SP.auth.ehAutorizado() && !!r[2], caneta: null };
             SP.nav.marcarAtivo(item.tipo);
             montar();
             var inicial = capId || (st.anot && st.anot.ultimo_capitulo_id) || st.caps[0].id;

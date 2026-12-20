@@ -37,6 +37,16 @@ SP.app = (function () {
         if (est === 'carregando') { document.getElementById('sp-main').innerHTML = '<div class="sp-carregando">Carregando…</div>'; return; }
         if (est === 'sem-config') { telaSemConfig(); return; }
         if (est === 'erro') { telaCentro('<h1>Ops</h1><p>' + U.esc(SP.auth.erro()) + '</p><button class="sp-btn" onclick="location.reload()">Tentar de novo</button>'); return; }
+        if (est === 'pendente') {
+            document.getElementById('sp-lateral').innerHTML = '';
+            telaCentro('<span class="sp-mono-grande" style="width:54px;height:54px;font-size:20px">✦</span>' +
+                '<h1>Pedido enviado</h1>' +
+                '<p>Sua conta ainda não foi autorizada. Assim que o proprietário liberar o acesso, o acervo aparece aqui.</p>' +
+                '<p class="sp-mudo">' + U.esc(SP.auth.usuario() ? (SP.auth.usuario().email || '') : '') + '</p>' +
+                '<div class="sp-linha"><button class="sp-btn" onclick="location.reload()">Verificar de novo</button>' +
+                '<button class="sp-btn" onclick="SP.auth.sair()">Sair</button></div>');
+            return;
+        }
         if (est !== 'logado') { document.getElementById('sp-lateral').innerHTML = ''; telaLogin(); return; }
 
         var partes = location.hash.replace(/^#\/?/, '').split('/').map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });

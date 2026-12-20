@@ -1,15 +1,35 @@
 rules_version = '2';
-// Firestore: privado/** só do proprietário (Diário, Notas/Oficina e
-// grifos/notas/progresso nas Obras Completas). usuarios/{uid}/** fica como
-// gancho para a v2 (favoritos/marcações de cada visitante).
-// UID do proprietário configurado.
+// Firestore (modelo da Salinha: quem entra pede acesso e o proprietário autoriza).
+//  • acessos/{uid}   Pedido/situação de acesso. Cada um cria o próprio pedido como
+//                    "pendente"; só o proprietário lista e altera o status.
+//  • usuarios/{uid}/** Espaço pessoal (Diário, Notas, grifos). Só o próprio usuário,
+//                    e só se estiver autorizado (o proprietário sempre está).
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /privado/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == 'DOFsMlrjOuMQuL3QBUQAztrDFZh1';
+
+    function ehDono() {
+      return request.auth != null && request.auth.uid == 'DOFsMlrjOuMQuL3QBUQAztrDFZh1';
     }
+
+    function autorizado() {
+      return ehDono() || (
+        request.auth != null &&
+        exists(/databases/$(database)/documents/acessos/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/acessos/$(request.auth.uid)).data.status == 'autorizado'
+      );
+    }
+
+    match /acessos/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || ehDono());
+      allow list: if ehDono();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.keys().hasOnly(['status', 'email', 'nome', 'criado_em']);
+      allow update, delete: if ehDono();
+    }
+
     match /usuarios/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && request.auth.uid == uid && autorizado();
     }
   }
 }

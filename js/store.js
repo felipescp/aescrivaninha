@@ -4,9 +4,9 @@
    │ Público       │ Firebase Storage  publico/manifesto.json              │
    │ (logados)     │                   publico/{tipo}.json  (8 seções)     │
    │               │                   publico/obras/{id}.json             │
-   │ Privado       │ Cloud Firestore   privado/diario/entradas/{id}        │
-   │ (OWNER_UID)   │                   privado/notas/itens/{id}            │
-   │               │                   privado/anotacoes_obras/obras/{id}  │
+   │ Pessoal       │ Cloud Firestore   usuarios/{uid}/privado/diario/entradas/{id}      │
+   │ (autorizados) │                   usuarios/{uid}/privado/notas/itens/{id}          │
+   │               │                   usuarios/{uid}/privado/anotacoes_obras/obras/{id}│
    └───────────────┴───────────────────────────────────────────────────────┘
    Dois "backends" com a mesma interface:
      • fb  — produção: leitura do Storage por fetch autenticado (padrão
@@ -151,7 +151,10 @@ SP.store = (function () {
             return fb.dbp;
         },
         COL: { diario: ['diario', 'entradas'], notas: ['notas', 'itens'], anotacoes: ['anotacoes_obras', 'obras'] },
-        col: function (db, nome) { var c = fb.COL[nome]; return db.collection('privado').doc(c[0]).collection(c[1]); },
+        col: function (db, nome) {
+            var c = fb.COL[nome];
+            return db.collection('usuarios').doc(SP.auth.usuario().uid).collection('privado').doc(c[0]).collection(c[1]);
+        },
         privListar: function (nome) {
             return fb.db().then(function (db) { return fb.col(db, nome).get(); })
                 .then(function (s) { return s.docs.map(function (d) { return d.data(); }); });
@@ -320,12 +323,12 @@ SP.store = (function () {
 
     /* ───────────────────────── API pública: privado (só o dono) ───────────────────────── */
     function privado(col, forcar) {
-        if (!SP.auth.ehDono()) return Promise.resolve([]);
+        if (!SP.auth.ehAutorizado()) return Promise.resolve([]);
         if (mem.privado[col] && !forcar) return Promise.resolve(mem.privado[col]);
         return be.privListar(col).then(function (l) { mem.privado[col] = l.map(normalizarItem); return mem.privado[col]; });
     }
     function salvarPrivado(col, it) {
-        if (!SP.auth.ehDono()) return Promise.reject(new Error('Área privada.'));
+        if (!SP.auth.ehAutorizado()) return Promise.reject(new Error('Área pessoal.'));
         it = normalizarItem(U.clonar(it));
         var agora = U.agoraISO();
         it.criado_em = it.criado_em || agora;
@@ -337,7 +340,7 @@ SP.store = (function () {
         }).then(function () { return it; });
     }
     function excluirPrivado(col, id) {
-        if (!SP.auth.ehDono()) return Promise.reject(new Error('Área privada.'));
+        if (!SP.auth.ehAutorizado()) return Promise.reject(new Error('Área pessoal.'));
         if (mem.privado[col]) mem.privado[col] = mem.privado[col].filter(function (x) { return x.id !== id; });
         return be.privExcluir(col, id);
     }
@@ -345,7 +348,7 @@ SP.store = (function () {
     /* Grifos/notas/progresso do dono numa obra (nunca trafegam para visitantes) */
     function anotacaoVazia(obraId) { return { obra_id: obraId, ultimo_capitulo_id: null, atualizado_em: null, capitulos: {} }; }
     function todasAnotacoes() {
-        if (!SP.auth.ehDono()) return Promise.resolve({});
+        if (!SP.auth.ehAutorizado()) return Promise.resolve({});
         if (mem.anotacoesCarregadas) return Promise.resolve(mem.anotacoes);
         return be.privListar('anotacoes').then(function (l) {
             l.forEach(function (a) { if (a && a.obra_id) mem.anotacoes[a.obra_id] = a; });
@@ -354,7 +357,7 @@ SP.store = (function () {
         });
     }
     function anotacoes(obraId) {
-        if (!SP.auth.ehDono()) return Promise.resolve(null);
+        if (!SP.auth.ehAutorizado()) return Promise.resolve(null);
         return todasAnotacoes().then(function (t) {
             var a = t[obraId] || anotacaoVazia(obraId);
             a.capitulos = a.capitulos || {};
@@ -363,7 +366,7 @@ SP.store = (function () {
         });
     }
     function salvarAnotacoes(obraId, doc) {
-        if (!SP.auth.ehDono()) return Promise.resolve();
+        if (!SP.auth.ehAutorizado()) return Promise.resolve();
         doc.obra_id = obraId;
         doc.atualizado_em = U.agoraISO();
         mem.anotacoes[obraId] = doc;
