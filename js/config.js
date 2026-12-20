@@ -16,12 +16,12 @@ SP.config = (function () {
         // ── Cole aqui a configuração do app Web do seu projeto Firebase
         //    (Console → Configurações do projeto → Seus apps → SDK do Firebase).
         FIREBASE: {
-            apiKey: 'COLE_A_API_KEY',
-            authDomain: 'SEU-PROJETO.firebaseapp.com',
-            projectId: 'SEU-PROJETO',
-            storageBucket: 'SEU-PROJETO.firebasestorage.app',
-            messagingSenderId: '000000000000',
-            appId: '1:000000000000:web:0000000000000000'
+            apiKey: 'AIzaSyBH6XORIEiCIZG0Sz9knw0kGu4nfn7SO6U',
+            authDomain: 'a-escrivaninha.firebaseapp.com',
+            projectId: 'a-escrivaninha',
+            storageBucket: 'a-escrivaninha.firebasestorage.app',
+            messagingSenderId: '455715764116',
+            appId: '1:455715764116:web:e345be96c28985020a4181'
         },
         // ── UID do proprietário (o mesmo valor que vai em storage.rules e
         //    firestore.rules). Veja no README como obtê-lo.
