@@ -144,9 +144,10 @@ SP.store = (function () {
         db: function () {
             if (!fb.dbp) fb.dbp = SP.auth.carregarSDK(['auth', 'firestore']).then(function (f) {
                 var db = f.firestore();
-                return db.enablePersistence({ synchronizeTabs: true })
-                    .catch(function (e) { console.warn('[SP] Persistência offline do Firestore indisponível (' + (e && e.code) + ').'); })
-                    .then(function () { return db; });
+                // Não aguardamos a persistência: se ela demorar ou travar, as leituras não podem ficar presas.
+                db.enablePersistence({ synchronizeTabs: true })
+                    .catch(function (e) { console.warn('[SP] Persistência offline do Firestore indisponível (' + (e && e.code) + ').'); });
+                return db;
             });
             return fb.dbp;
         },

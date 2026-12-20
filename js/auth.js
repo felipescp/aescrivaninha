@@ -75,8 +75,8 @@ SP.auth = (function () {
         var db = firebase.firestore();
         var ref = db.collection('acessos').doc(u.uid);
         // Persistência offline antes da 1ª leitura (o store tenta o mesmo; se já estiver ativa, ignora)
-        db.enablePersistence({ synchronizeTabs: true }).catch(function () {})
-            .then(function () { return ref.get(); })
+        db.enablePersistence({ synchronizeTabs: true }).catch(function () {});
+        ref.get()
             .then(function (snap) {
                 if (snap.exists) return snap.data().status || 'pendente';
                 return ref.set({
