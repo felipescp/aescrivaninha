@@ -25,7 +25,7 @@ SP.config = (function () {
         },
         // ── UID do proprietário (o mesmo valor que vai em storage.rules e
         //    firestore.rules). Veja no README como obtê-lo.
-        OWNER_UID: 'SEU_UID_AQUI',
+        OWNER_UID: 'DOFsMlrjOuMQuL3QBUQAztrDFZh1',
         SDK: 'https://www.gstatic.com/firebasejs/10.14.1/',
         LAB: lab,                       // localhost + ?lab=1 → sem Firebase, dados em localStorage
         LAB_VISITANTE: labVisitante,    // no lab: simula a visão de um visitante logado
