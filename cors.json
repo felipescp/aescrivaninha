@@ -1,6 +1,6 @@
 [
   {
-    "origin": ["https://SEU-PROJETO.web.app", "https://SEU-PROJETO.firebaseapp.com", "http://localhost:3000"],
+    "origin": ["https://a-escrivaninha.web.app", "https://a-escrivaninha.firebaseapp.com", "http://localhost:3000"],
     "method": ["GET"],
     "responseHeader": ["Authorization", "Content-Type"],
     "maxAgeSeconds": 3600
