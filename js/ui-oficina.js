@@ -101,7 +101,7 @@ SP.oficina = (function () {
             var prev = b.getAttribute('data-aba') === 'pre';
             abas.querySelectorAll('button').forEach(function (x) { x.classList.toggle('ativa', x === b); });
             ta.hidden = prev; pre.hidden = !prev;
-            if (prev) pre.innerHTML = SP.md.render(ta.value) || '<p class="sp-mudo">(vazio)</p>';
+            if (prev) pre.innerHTML = SP.md.render(ta.value, { quebras: true }) || '<p class="sp-mudo">(vazio)</p>';
         };
     }
     function tagsDe(v) { return String(v || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean); }
